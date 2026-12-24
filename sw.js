@@ -1,4 +1,4 @@
-const C="pt-v17";
+const C="pt-v18";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(["./","index.html","manifest.json","apple-touch-icon.png","inhalte.js"])).catch(()=>{}));self.skipWaiting()});
 /* Nur eigene, ältere App-Caches löschen: "pt-tts" (geladene Stimmen) und Caches anderer Seiten derselben Domain bleiben */
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^pt-v\d+$/.test(x)&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});

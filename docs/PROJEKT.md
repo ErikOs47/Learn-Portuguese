@@ -56,6 +56,7 @@ Wichtige Felder in `P`:
 ### Freischaltung (Lernpfad)
 - `ovOpen(i)`: Grundlagen-Lektion eines Themas öffnet sich, wenn die **Grundlagen-Lektion des vorigen Themas** bestanden ist. Vertiefungen öffnen sich nacheinander innerhalb ihres Themas. **Vertiefungen sind optional** (bewusste Entscheidung, damit bestehende Spielstände nicht gesperrt werden).
 - „Weiter“ (`cu`) kommt aus `curL()`.
+- **Lektionen wiederholen:** `P.rv[id] = [Stufe, fällig am]`, Abstände `RVI` = 2, 5, 12, 30, 70, 150 Tage. Die Tagesrunde (`daily`) mischt bis zu 3 fällige Lektionen mit je 3 Aufgaben ein, `rvRound` (Üben → Lektionen wiederholen) bis zu 4 mit je 4. Mindestens zwei Drittel im ersten Versuch richtig = nächste Stufe, sonst morgen wieder und eine Stufe zurück auf 0. `rvInit` plant früher bestandene Lektionen gestaffelt ein (zwei pro Tag).
 - Kapiteltest: frei, wenn alle Grundlagen-Lektionen des Levels bestanden sind; 2 Fragen pro Thema.
 
 ### Sprachausgabe
