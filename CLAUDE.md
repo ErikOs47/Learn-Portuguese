@@ -34,5 +34,6 @@ In `inhalte.js` mit `L("basis-id","neue-id","Titel",[…Aufgaben…],"optionaler
 
 ## Sprache & Stil
 - Oberfläche, Kommentare, Commit-Messages: **Deutsch**.
+- Design „Azulejo 3D“ (v9): Antippbares ist eine dicke Kachel-Taste mit Kante (`box-shadow:0 5px 0 var(--e)`), die beim Drücken einsinkt. Sonnengelb (`.btn.p`) nur für die Hauptaktion, Kobalt für Marke/aktiv, Grün/Rot nur für richtig/falsch.
 - UI-Icons über `I("name")` (SVG-Set `IC`), Farben nur über CSS-Variablen (`--ac`, `--ok`, `--kv` …). Keine neuen Emojis in Bedienelementen.
 - Der Nutzer will kurze, direkte Antworten mit Quellen und Begründung, und dass man ihn korrigiert, wenn er falsch liegt.

@@ -1,6 +1,6 @@
 # PiCoPa – Projektdokumentation
 
-Stand: 16.11.2026 · Branch `claude/busy-rubin-a6smde`
+Stand: 24.12.2026 · Branch `claude/busy-rubin-a6smde`
 
 ## 1. Was die App ist
 - Lern-App für **europäisches Portugiesisch**, Oberfläche Deutsch, Ziel „Schritt für Schritt bis C1“.
@@ -18,7 +18,7 @@ Stand: 16.11.2026 · Branch `claude/busy-rubin-a6smde`
 6. `home()` rendert den Start.
 
 ### Aufbau von `index.html` (Reihenfolge)
-- `<style>` Ladebildschirm, dann **ein** konsolidiertes Stylesheet („Design v8“) mit Farb-Tokens für hell/dunkel.
+- `<style>` Ladebildschirm, dann **ein** konsolidiertes Stylesheet („Design v9, Azulejo 3D“) mit Farb-Tokens für hell/dunkel.
 - `<script>`: Lektionen `LS` → IDs/Einbindung/`migrate` → Kernlogik (`home`, `step`, `fin`, SRS, Statistik) → Premium-Stimmen (`ttsCfg`, `playTTS` …) → Sprachausgabe `say`/`pod` → „v3“-Block (Chat, Trainer, Nachschlagen, Einstellungen, Daten: Verben, Dialoge, Geschichten, Themenpakete) → „v4“-Block (Zahlen, Kapiteltest, Floskeln, Wochenrückblick, Karteikarten, Fortschritts-Ansichten) → `home()`.
 - Die Kommentare „v3/v4/v7“ sind historische Schichten, keine Module. Funktionen werden teils später überschrieben bzw. umhüllt (z. B. `numMenu`, `packs`, `dialogs`, `stories` am Ende).
 
@@ -27,6 +27,13 @@ Stand: 16.11.2026 · Branch `claude/busy-rubin-a6smde`
 - Menüleiste über `tb(i)`: 0 Start, 1 Üben, 2 Chat, 3 Nachschlagen; `tb(-1)` blendet sie in Aufgaben aus.
 - Laufende Lektion: `li` (Index in `LS`, −1 = freie Übung `VL`), `ei` (Aufgabenindex), `Q` (Aufgaben-Warteschlange; falsche Aufgaben werden hinten wieder angehängt), `sc`/`tot` (Punkte).
 - Sonderläufe über Flags: `PLC` (Einstufungstest), `KT` (Kapiteltest), `ZN` (Zahlen), `SH` (Shadowing), `D` (Dialog).
+
+### Design-Bausteine (v9)
+- **Kopfbereich `.top`:** Ein `MutationObserver` (`topWrap`) verschiebt Zurück-Knopf, `h1`, einleitendes `div.mut` und Fortschrittsbalken jeder Ansicht automatisch in die Kobalt-Fläche. Neue Ansichten müssen dafür nichts tun, außer mit diesen Elementen zu beginnen.
+- **Azulejo des Tages (`MZ`, `mzShow`):** eigener WebGL-Code ohne Bibliothek. Pro erledigter Aufgabe dreht sich eine Kachel um, das Muster wechselt täglich (4 Motive). Es gibt genau ein Canvas, das wiederverwendet wird; gezeichnet wird nur, solange sich etwas bewegt. Ohne WebGL erscheint eine CSS-Ersatzdarstellung (`.mzf`).
+- **Lernpfad auf dem Start:** `ltiles()` (Themen-Platten mit Tasten), Listenansicht in „Deine Lektionen“: `lpath()`.
+- **`curL()`** bestimmt „Weiter“: die nächste offene Lektion nach der am weitesten fortgeschrittenen, sonst die erste Lücke.
+- Icons, `apple-touch-icon` und `splash/` zeigen dasselbe Logo wie `LOGO`; bei Logo-Änderungen alle neu erzeugen und `?v=` erhöhen.
 
 ### Speicher (`localStorage`)
 | Schlüssel | Inhalt |
@@ -48,7 +55,7 @@ Wichtige Felder in `P`:
 
 ### Freischaltung (Lernpfad)
 - `ovOpen(i)`: Grundlagen-Lektion eines Themas öffnet sich, wenn die **Grundlagen-Lektion des vorigen Themas** bestanden ist. Vertiefungen öffnen sich nacheinander innerhalb ihres Themas. **Vertiefungen sind optional** (bewusste Entscheidung, damit bestehende Spielstände nicht gesperrt werden).
-- „Weiter“ (`cu`) zeigt auf die erste nicht bestandene Lektion in Reihenfolge, auch wenn das eine Vertiefung weit vorne ist.
+- „Weiter“ (`cu`) kommt aus `curL()`.
 - Kapiteltest: frei, wenn alle Grundlagen-Lektionen des Levels bestanden sind; 2 Fragen pro Thema.
 
 ### Sprachausgabe
@@ -89,21 +96,18 @@ Lektion: `{id, tp, sub?, pod?, lv:"A1|A2|B1", t, ov (HTML), ex:[Aufgaben]}`. `tp
 ## 5. Bekannte Schwachstellen
 1. **Monolith:** `index.html` ≈ 320 KB, ~190 globale Funktionen, kurze globale Namen. Namenskollisionen sind real passiert (lokale Variable `near` verdeckte gleichnamige Funktion; Ersetzen von `P[i]` traf `VBP[i]`).
 2. **Inhalte nicht muttersprachlich geprüft.** Alle Vertiefungen (103), die 6 neuen B1-Themen, 6 Dialoge und 5 Geschichten wurden von KI geschrieben und automatisch geprüft, aber nicht von einem Muttersprachler. Die 291 Floskeln wurden nie inhaltlich gegengelesen.
-3. **Premium-Stimmen teilweise ungetestet:** Google nur gegen einen simulierten Dienst getestet (CORS live bestätigt); **Azure gar nicht** (Netz der Cloud-Umgebung blockiert es); Abspielen auf echtem iPhone ungetestet. Cache `pt-tts` wächst unbegrenzt (nur manuell löschbar).
+3. **Premium-Stimmen teilweise ungetestet:** Google nur gegen einen simulierten Dienst getestet (CORS live bestätigt); **Azure gar nicht** (Netz der Cloud-Umgebung blockiert es); Abspielen auf echtem iPhone ungetestet. Cache `pt-tts` ist auf `TTSMAX` (1500) Sätze begrenzt.
 4. **Spracherkennung** auf iPhone als Home-Bildschirm-App unsicher; nicht auf echtem Gerät getestet.
 5. **API-Schlüssel** (KI-Chat, Stimmen) im Klartext in `localStorage`, Aufrufe direkt aus dem Browser. Für eine Privat-App akzeptiert; Nutzer soll Schlüssel beim Anbieter einschränken.
 6. **iOS kann Web-App-Daten löschen** → einzige Sicherung sind Datei/Zwischenablage (Erinnerung nach 14 Tagen eingebaut).
-7. **„Weiter“ zeigt bei alten Spielständen weit nach vorne** (erste offene Vertiefung in A1), weil Vertiefungen nachträglich kamen.
-8. **Akzente werden nie als Fehler gewertet** (nur Hinweis) – z. B. `esta`/`está`, `tem`/`têm` im Schreiben gleichwertig. Bewusst, aber didaktisch diskutabel.
-9. Kein automatischer Test im Repo außer `tools/`; keine CI.
+7. **Akzente werden nie als Fehler gewertet** (nur Hinweis) – z. B. `esta`/`está`, `tem`/`têm` im Schreiben gleichwertig. Bewusst, aber didaktisch diskutabel.
+8. Kein automatischer Test im Repo außer `tools/`; keine CI.
 
 ## 6. Offene To-dos
 - [ ] Auf echtem iPhone testen: Premium-Stimmen (Google mit echtem Schlüssel, Azure), Audio-Freigabe, Spracherkennung, Ladezeit mit `inhalte.js`.
 - [ ] Muttersprachliche Durchsicht: `inhalte.js` und Floskeln.
 - [ ] Optional 5. Lektion pro Thema (Wunsch des Nutzers: 3–5; umgesetzt sind 4).
 - [ ] B1 abrunden: indirekte Rede, persönlicher Infinitiv, Gerúndio; danach B2/C1 (stehen als „in Planung“ in `OUT`).
-- [ ] Größengrenze/Aufräumen für Cache `pt-tts`.
-- [ ] Optional: „Weiter“-Logik für Bestandsnutzer überdenken (z. B. auf das aktuelle Thema zeigen).
 - [ ] Optional: Hauptskript in mehrere Dateien aufteilen (ohne Build: mehrere `<script>`-Tags, Reihenfolge beachten, alle in `sw.js` vorab cachen).
 
 ## 7. Historie (kurz)
@@ -112,3 +116,4 @@ Lektion: `{id, tp, sub?, pod?, lv:"A1|A2|B1", t, ov (HTML), ex:[Aufgaben]}`. `tp
 - `4056fe9` 98 Lektionen, Fortschritt per ID, strengere Tippfehler-Regel, Satzbau ohne Hinweise, Ausspracheprüfung, Sicherungs-Erinnerung.
 - `8e8cd2f` Premium-Stimmen; Service Worker fängt nur noch eigene Dateien ab.
 - PR #10 und #11 gemergt. Danach `ae41be3`: 4. Lektion für jedes Thema, neue B1-Themen Conjuntivo der Vergangenheit, Condicional, Passiv (141 Lektionen).
+- Design v9 „Azulejo 3D“ mit WebGL-Kachelbild, neues Logo, rund 20 Fehler behoben (u. a. löschte jedes Update die gespeicherten Premium-Stimmen).
