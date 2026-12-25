@@ -42,7 +42,7 @@ Stand: 24.12.2026 · Branch `claude/busy-rubin-a6smde`
 | `pt-pt-ai` | KI-Chat: Anbieter, Schlüssel, Modell |
 | `pt-pt-tts` | Premium-Stimmen: Anbieter, Schlüssel, Region, Stimmen, Stimmliste |
 
-Cache Storage: Service-Worker-Cache `pt-vNN` (App-Dateien) und `pt-tts` (geladene Audios der Premium-Stimmen).
+Cache Storage: Service-Worker-Cache `pt-vNN` (App-Dateien) `pt-audio` (eingebaute Aufnahmen, Gerätespeicher zuerst, bleibt bei Updates) und `pt-tts` (geladene Audios der Premium-Stimmen).
 
 Wichtige Felder in `P`:
 - `P[lessonId]` Bestwert 0–100 (bestanden ab `PASS` = 70), `P.idv` = Migration erledigt
@@ -56,10 +56,13 @@ Wichtige Felder in `P`:
 ### Freischaltung (Lernpfad)
 - `ovOpen(i)`: Grundlagen-Lektion eines Themas öffnet sich, wenn die **Grundlagen-Lektion des vorigen Themas** bestanden ist. Vertiefungen öffnen sich nacheinander innerhalb ihres Themas. **Vertiefungen sind optional** (bewusste Entscheidung, damit bestehende Spielstände nicht gesperrt werden).
 - „Weiter“ (`cu`) kommt aus `curL()`.
+- **Lektionen wiederholen:** `P.rv[id] = [Stufe, fällig am]`, Abstände `RVI` = 2, 5, 12, 30, 70, 150 Tage. Die Tagesrunde (`daily`) mischt bis zu 3 fällige Lektionen mit je 3 Aufgaben ein, `rvRound` (Üben → Lektionen wiederholen) bis zu 4 mit je 4. Mindestens zwei Drittel im ersten Versuch richtig = nächste Stufe, sonst morgen wieder und eine Stufe zurück auf 0. `rvInit` plant früher bestandene Lektionen gestaffelt ein (zwei pro Tag).
 - Kapiteltest: frei, wenn alle Grundlagen-Lektionen des Levels bestanden sind; 2 Fragen pro Thema.
 
 ### Sprachausgabe
 - `say(text, langsam)` / `pod()` (Podcast mit 2 Sprechern) / `sayV()` (Probehören Gerätestimme).
+- **Reihenfolge:** Premium-Stimme (falls aktiv) → eingebaute Aufnahme (`auFile(text, stimme)`, abschaltbar über `P.nb=0`) → Gerätestimme.
+- **Eingebaute Aufnahmen:** 3.155 MP3s in `audio/1/`, Verzeichnis `audio/liste.js` (`AUD`), Dateiname = `auHash("f|text")` bzw. `"m|text"`. Rita und Geschichten = Frau, Pedro, Dialoge und Chat = Mann, sonst abwechselnd. Beim Start einer Runde lädt `auPre` die Aufnahmen vor, `auAll` alle für offline. Erzeugen: `tools/stimmen/LIESMICH.md`.
 - Sind Premium-Stimmen aktiv (`ttsOn()`), läuft alles über `playTTS()`: Audio vom Anbieter holen (`ttsFetch`), in Cache `pt-tts` speichern, über **ein** wiederverwendetes `Audio`-Element abspielen (iOS-Freigabe bei erster Berührung). Bei Fehlern Rückfall auf die Gerätestimme.
 - **iOS-Einschränkung (belegt):** Web-Apps sehen nur vorinstallierte Stimmen (meist Joana pt-PT, Luciana pt-BR). Nachgeladene „Verbessert/Premium“-Stimmen und Siri sind über die Web Speech API nicht erreichbar. Quelle: Apple-Entwickler in https://developer.apple.com/forums/thread/723503. Deshalb die Premium-Stimmen.
 - Spracherkennung (Shadowing „Aussprache prüfen“) über `webkitSpeechRecognition`, nur wenn vorhanden.
@@ -102,6 +105,7 @@ Lektion: `{id, tp, sub?, pod?, lv:"A1|A2|B1", t, ov (HTML), ex:[Aufgaben]}`. `tp
 6. **iOS kann Web-App-Daten löschen** → einzige Sicherung sind Datei/Zwischenablage (Erinnerung nach 14 Tagen eingebaut).
 7. **Akzente werden nie als Fehler gewertet** (nur Hinweis) – z. B. `esta`/`está`, `tem`/`têm` im Schreiben gleichwertig. Bewusst, aber didaktisch diskutabel.
 8. Kein automatischer Test im Repo außer `tools/`; keine CI.
+9. **Eingebaute Stimmen** sind künstlich und nur per Spracherkennung geprüft, nicht von Muttersprachlern. Zahlen-Trainer und KI-Antworten im Chat nutzen die Gerätestimme.
 
 ## 6. Offene To-dos
 - [ ] Auf echtem iPhone testen: Premium-Stimmen (Google mit echtem Schlüssel, Azure), Audio-Freigabe, Spracherkennung, Ladezeit mit `inhalte.js`.
@@ -117,3 +121,4 @@ Lektion: `{id, tp, sub?, pod?, lv:"A1|A2|B1", t, ov (HTML), ex:[Aufgaben]}`. `tp
 - `8e8cd2f` Premium-Stimmen; Service Worker fängt nur noch eigene Dateien ab.
 - PR #10 und #11 gemergt. Danach `ae41be3`: 4. Lektion für jedes Thema, neue B1-Themen Conjuntivo der Vergangenheit, Condicional, Passiv (141 Lektionen).
 - Design v9 „Azulejo 3D“ mit WebGL-Kachelbild, neues Logo, rund 20 Fehler behoben (u. a. löschte jedes Update die gespeicherten Premium-Stimmen).
+- Lektionen wiederholen in wachsenden Abständen; eingebaute Frauen- und Männerstimme aus Portugal für alle Texte.
